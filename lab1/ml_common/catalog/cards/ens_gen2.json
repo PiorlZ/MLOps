@@ -1,0 +1,135 @@
+{
+  "key": "ens_gen2",
+  "title": "Ансамбль GEN2",
+  "description": "Выведена из работы 2026-10-24 по решению пользователя: модель обучена и откалибрована только на синтетике (synth v8), реальные данные МГТС в обучение и выбор порога не входили, запуск отклоняется. Прежние результаты и отметки по ней сохранены как история. Устройство: равная смесь прежнего ансамбля ens_u2ft_tcn_lgbm и U-Net GEN2, затем этап 2 называет тип зоны, порог 0,857990. Все числа ниже сняты на синтетике и не являются оценкой качества на реальных данных: pixel IoU 0,4106 на v8 val, 0,4579 на v8 test и 0,4576 на v10 test, событийный F1 при IoU ≥ 0,1 — 0,36, 0,27 и 0,37. Сводка сравнения просит не ставить эти числа рядом со старым отчётом 0,387 и 0,405: тот отчёт принадлежит прежнему победителю, а агрегация другая.",
+  "architecture": "Каналы: dT_time, dT_space и маска valid. Четыре члена прежнего ансамбля (U-Net w24, U-Net v810ft, TCN, пиксельный LightGBM) усредняются, затем смешиваются поровну с U-Net GEN2. Порог режет карту, связные компоненты становятся зонами, EventNet и LightGBM этапа 2 ставят один из семи типов. Веса лежат вне git: models_release и models_release_gen2.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.4106385680480887,
+      "pixel_precision": 0.7349291950874197,
+      "pixel_recall": 0.48203079284474765,
+      "pixel_f1": 0.5822023831608297,
+      "pixel_iou_ci95": [
+        0.2970826806413874,
+        0.5653354319863225
+      ],
+      "event_precision": 0.26625386996904027,
+      "event_recall": 0.5620915032679739,
+      "event_f1": 0.3613445378151261,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8579896092424856,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4579198080515615,
+      "pixel_precision": 0.6893920836207775,
+      "pixel_recall": 0.5769557677070463,
+      "pixel_f1": 0.628182435717845,
+      "pixel_iou_ci95": [
+        0.3714222179002895,
+        0.545630639626715
+      ],
+      "event_precision": 0.18316831683168316,
+      "event_recall": 0.5388349514563107,
+      "event_f1": 0.2733990147783251,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8579896092424856,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.4576271959761577,
+      "pixel_precision": 0.7263206679556531,
+      "pixel_recall": 0.5529803661255571,
+      "pixel_f1": 0.6279070495383967,
+      "pixel_iou_ci95": [
+        0.3752651798753578,
+        0.5518544836188639
+      ],
+      "event_precision": 0.27790432801822323,
+      "event_recall": 0.5495495495495496,
+      "event_f1": 0.3691376701966717,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8579896092424856,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.4575285664488177,
+      "pixel_precision": 0.7262795609209188,
+      "pixel_recall": 0.552860176733539,
+      "pixel_f1": 0.6278142013553244,
+      "pixel_iou_ci95": [
+        0.3752386536827442,
+        0.5516932802956609
+      ],
+      "event_precision": 0.2785388127853881,
+      "event_recall": 0.5495495495495496,
+      "event_f1": 0.36969696969696964,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8579896092424856,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v8/val без 4 proxy (seq0006, seq0021, seq0047, seq0048)",
+      "pixel_iou": 0.39650162029736685,
+      "pixel_precision": 0.7323949607501127,
+      "pixel_recall": 0.46367687885308795,
+      "pixel_f1": 0.5678498535690019,
+      "pixel_iou_ci95": [
+        0.28079554181975575,
+        0.5441593975952227
+      ],
+      "n_seq": 41,
+      "threshold": 0.8521319627771841,
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС.",
+      "source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "data_origin": "synthetic"
+    },
+    {
+      "split": "bench seq0178 652×4687",
+      "infer_s": 2.772124879003968,
+      "load_s": 0.8530049660184886,
+      "rss_mb": 749.13671875,
+      "threads_requested": 4,
+      "omp": "2",
+      "ae": null,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/bench_ens_gen2_t4.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    }
+  ],
+  "caveat": "Все метрики ниже сняты на синтетике (synth v8/v10/v11) — это не оценка качества на реальных данных. v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "По /workspace/plan_work/COMPARISON_READY.md ens_gen2 совпал с 7 из 15 ответов «да» и дал 0 из 5 ложных. Из 15 «да» оба детектора берут 4, только ens_gen2 — 3, только fiber — 6, ни один — 2. Подробности: /workspace/plan_work/realcards/REALCARDS.md. На этих карточках ничего не обучалось и порог не калибровался."
+  },
+  "images": [
+    {
+      "file": "assets/ens_gen2_pipeline.webp",
+      "caption": "Схема выпуска ens_gen2: четыре члена, смесь с U-Net GEN2, порог и этап 2. Рисунок, не сырая трасса."
+    },
+    {
+      "file": "assets/stage2_confusion.webp",
+      "caption": "Матрицы этапа 2 на отложенном test синтетики. Это тип бокса, не пиксельный IoU детектора. Не сырая трасса."
+    }
+  ]
+}

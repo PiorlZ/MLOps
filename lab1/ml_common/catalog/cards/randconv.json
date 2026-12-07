@@ -1,0 +1,42 @@
+{
+  "key": "randconv",
+  "title": "RandConv",
+  "description": "Случайная свёртка стоит на входе U-Net, затем берётся равная смесь с прежним ансамблем, вес 0,5 зафиксирован до прогона. Точка v8 val равна 0,3894 против победителя 0,3867. 95% интервал дельты IoU равен [-0,0175; 0,0172] и включает нуль. Поля v10_not_worse и v11_not_worse равны false, promote=false, реальные спектры в обучение не входили.",
+  "architecture": "RandConv сглаживает вход шумовым ядром. Это не подгонка к кабелю: статистика реальных файлов в порог не ставится.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38936593107024176,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_randconv2_s0.json",
+      "candidate": "ens_randconv"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.37681326420534017,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_randconv2_s0.json",
+      "candidate": "unet_randconv"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_randconv2_s0.json",
+      "candidate": "ens_u2ft_tcn_lgbm"
+    },
+    {
+      "split": "bootstrap дельты v8 val",
+      "iou_delta_point": 0.0026535728510962975,
+      "iou_delta_ci95": [
+        -0.01750319287291461,
+        0.017189008402065196
+      ],
+      "includes_zero": true,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_randconv2_s0.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

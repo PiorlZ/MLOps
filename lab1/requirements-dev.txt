@@ -1,0 +1,14 @@
+-r requirements-api.txt
+pandas
+matplotlib
+pytest
+pyyaml
+httpx
+jsonschema>=4.18
+# T-CI10: зависимости ens_gen2 (как в requirements-ml-runner.txt) — без них
+# /detect/field?model=ens_gen2 в тестах отдаёт 503 (ImportError joblib).
+# Пины — версии, на которых прогнан набор (T-CI10); версии в образе ml-runner не
+# зафиксированы (requirements-ml-runner.txt без пинов). После T-ENS-OUT пересмотреть.
+joblib==1.6.0
+lightgbm==4.7.0
+scikit-learn==1.9.1

@@ -1,0 +1,115 @@
+{
+  "key": "fiber",
+  "title": "Пространственный Z",
+  "description": "Базовый метод без обучения: очистка ряда и пространственный z с ореолом по кабелю. На сайте зона открывается при |Z| ≥ 3,5. В протоколе сравнения порог другой, 12,25, потому что это квантиль фона synth v8 val при FAR 1e-3. На этой жёсткой точке pixel IoU равен 0,0237 на v8 val, 0,0079 на v8 test и 0,0079 на v10 test. Событийный F1 при IoU ≥ 0,1 там равен 0,20, 0,18 и 0,20: смотреть стоит и его, не только пиксели. По сводке сравнения на большом кадре val (seq0072, 710×4444, 2 потока) расчёт занимает около 6,5 с.",
+  "architecture": "Эвристика fiber.pipeline.analyze_field: медианная очистка и пространственный z. Нейросети нет. Родной порог |Z| ≥ 3,5. Ореол по метражу в тексте сравнения — 8–40 м. Обучение на реальных трассах не проводится.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.023655843548236175,
+      "pixel_precision": 0.2500890313390313,
+      "pixel_recall": 0.025461958136475935,
+      "pixel_f1": 0.04621835296956711,
+      "pixel_iou_ci95": [
+        0.007790931101582658,
+        0.04792447028176714
+      ],
+      "event_precision": 0.2631578947368421,
+      "event_recall": 0.16339869281045752,
+      "event_f1": 0.20161290322580644,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 12.245781898499535,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/fiber.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.007907357761503782,
+      "pixel_precision": 0.20244083450152553,
+      "pixel_recall": 0.008161614370647,
+      "pixel_f1": 0.015690643987490094,
+      "pixel_iou_ci95": [
+        0.002387668114207734,
+        0.015316647547856365
+      ],
+      "event_precision": 0.28888888888888886,
+      "event_recall": 0.1262135922330097,
+      "event_f1": 0.17567567567567566,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 12.245781898499535,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/fiber.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.007882339769536834,
+      "pixel_precision": 0.2496249829537706,
+      "pixel_recall": 0.008073639709693,
+      "pixel_f1": 0.01564138879809962,
+      "pixel_iou_ci95": [
+        0.002522593633653794,
+        0.015814438817214324
+      ],
+      "event_precision": 0.5185185185185185,
+      "event_recall": 0.12612612612612611,
+      "event_f1": 0.2028985507246377,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 12.245781898499535,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/fiber.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.007942625350948206,
+      "pixel_precision": 0.2510548523206751,
+      "pixel_recall": 0.008135388388161014,
+      "pixel_f1": 0.01576007433594292,
+      "pixel_iou_ci95": [
+        0.002548522677979953,
+        0.015866410337085145
+      ],
+      "event_precision": 0.5178571428571429,
+      "event_recall": 0.13063063063063063,
+      "event_f1": 0.20863309352517984,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 12.245781898499535,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/fiber.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "bench seq0178 652×4687",
+      "infer_s": 5.798801224998897,
+      "load_s": 0.0005859010270796716,
+      "rss_mb": 543.86328125,
+      "threads_requested": 4,
+      "omp": "4",
+      "ae": null,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/bench_fiber_t4.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    }
+  ],
+  "caveat": "Метрики протокола сравнения (pixel IoU, событийный F1, порог FAR 1e-3) сняты на синтетике synth v8/v10 — это не оценка качества на реальных данных МГТС. v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "По /workspace/plan_work/COMPARISON_READY.md fiber на родной точке находит около 10 из 15 «да» и 1 из 5 ложных (холодная полка и осколки на next-0010). Из 15 «да» только fiber берёт 6, оба детектора — 4, только ens_gen2 — 3, ни один — 2. Он видит долгие неподвижные контрасты к соседям, которые канал dT_time у ens_gen2 снимает вместе со статическим профилем. На точке FAR 1e-3 это преимущество в тексте сравнения пропадает. Подробности: /workspace/plan_work/realcards/REALCARDS.md."
+  },
+  "images": [
+    {
+      "file": "assets/far_recall_v8.webp",
+      "caption": "Синтетика v8 test: pixel recall против FAR. Кривая «эталон |Z|» — базовый z-метод. Не сырая трасса."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "key": "soup",
+  "title": "Model soup",
+  "description": "Суп весов по рецепту Wortsman: в ансамбле член unet_v810ft заменяется усреднёнными весами. На v8 val pixel IoU супа в ансамбле равен 0,3887 против 0,3867 у победителя. Вложенный прирост равен -7.190e-05. Порог продвижения 0,003 не взят, promote=false. Перенос v10 и v11 у этого прогона не хуже победителя, но этого мало для замены, и реальные данные не использовались.",
+  "architecture": "Ширина 16. Заменяется один член четвёрки, остальные карты прежние. Строка BEATS_WINNER не пишется.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3887372142059108,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_soup_v8.json",
+      "candidate": "ens_soup",
+      "threshold": 0.8632786273966299,
+      "pixel_f1": 0.5598427265135159
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_soup_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.40468983288367344,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_soup_v8.json",
+      "candidate": "ens_soup"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.40469702463928386,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_soup_v8.json",
+      "candidate": "ens_soup"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

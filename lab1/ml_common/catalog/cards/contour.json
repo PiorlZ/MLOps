@@ -1,0 +1,46 @@
+{
+  "key": "contour",
+  "title": "Контур экземпляра",
+  "description": "Голова до 16 запросов и 8 вершин стоит поверх замороженного энкодера unet_v810ft, скор клетки — уверенность внутри многоугольника. На v8 val смесь имеет pixel IoU 0,3855, сам контур 0,1590, победитель 0,3867. Решение файла — отклонено: вложенный прирост отрицательный, а перенос на v10 ниже опубликованного победителя. Реальные CSV в обучение и в порог не входили.",
+  "architecture": "Нулевые смещения вершин — восьмиугольник рамки, один шаг уточняет середины сторон. Знак нагрева — отдельная голова.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.15895756294473828,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "candidate": "contour",
+      "threshold": 0.837344229222344
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3854613759700483,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "candidate": "ens_blend",
+      "threshold": 0.7738937139521108
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.37929089942059263,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "candidate": "ens_blend"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.3738247101624878,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "candidate": "ens_blend"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.3737912807522488,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "candidate": "ens_blend"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

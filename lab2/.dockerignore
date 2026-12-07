@@ -1,0 +1,23 @@
+.git
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.pyc
+.runtime
+output
+design
+artifacts
+*.csv
+MGTS_data
+models/weights
+zakhar-real-data-v2
+haklolarp.zip
+haklolarp_ml.egg-info
+models-extra
+
+# Наследие ens_gen2: раннер эти модули не импортирует (422 до адаптера).
+# Проверка: tests/test_runner_image_context.py
+field_ensemble/dts/infer.py
+fiber/api.py
+ml_common/cli.py

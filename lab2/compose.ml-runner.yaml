@@ -1,0 +1,23 @@
+# Черновик ML до слияния. ops/deploy-ml.sh и deploy-*.yml этот файл не читают.
+# Живой сервис — ml-runner в compose.ml.yaml (проект haklolarp-ml, хост-порт 8083).
+# Ниже сервис назван api и публикует 8082: на Xeon рядом с compose.ml.yaml не запускать.
+# Веса только чтением: на хосте каталог выпуска, в контейнере /opt/haklolarp-models.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml-runner
+    image: haklolarp-ml-runner:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8082}:8082"
+    environment:
+      APP_PORT: "8082"
+      DTS_MODELS_DIR: /opt/haklolarp-models
+      DTS_IMPLEMENTATION_SHA: ${DTS_IMPLEMENTATION_SHA:-}
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      NUMEXPR_NUM_THREADS: "4"
+    volumes:
+      - ${DTS_MODELS_HOST:-/opt/haklolarp-models}:/opt/haklolarp-models:ro

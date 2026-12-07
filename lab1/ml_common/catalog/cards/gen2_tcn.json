@@ -1,0 +1,195 @@
+{
+  "key": "gen2_tcn",
+  "title": "Смесь GEN2 и TCN",
+  "description": "Попытка вложить дообученный TCN в смесь с GEN2. Решение файла: выше прежнего победителя и не выше GEN2. Выбран ens_trio, v8 val pixel IoU 0,3952 против победителя 0,3867 и против смеси GEN2 0,4106. Одиночная карта tcn_gen2 на v8 val даёт 0,2838, то есть уровень исходного TCN. Test в выбор не входил. Кнопка сайта не добавлялась, порог gen2=on не менялся.",
+  "architecture": "Та же узкая TCN, что член ансамбля, плюс фиксированные смеси с картой GEN2 и прежним победителем. Схема попытки: dts_diagrams/11_gen2_tcn. В models_release эта смесь не записывалась.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.2838394948442935,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "tcn_gen2",
+      "pixel_f1": 0.4421728665992131,
+      "pixel_precision": 0.7003949928272447,
+      "pixel_recall": 0.3230650231193089,
+      "far": 0.0010000046700476173,
+      "threshold": 0.9865452647219167
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.39519647101651,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_trio",
+      "pixel_f1": 0.5665101356349882,
+      "pixel_precision": 0.7254844613846066,
+      "pixel_recall": 0.464684512832702,
+      "far": 0.0010000046700476173,
+      "threshold": 0.8654587864885793
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.4106385680480887,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.5822023831608297,
+      "pixel_precision": 0.7349291950874197,
+      "pixel_recall": 0.48203079284474765,
+      "far": 0.0010000046700476173,
+      "threshold": 0.8579896092424856
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5577398310861991,
+      "pixel_precision": 0.6761478012462642,
+      "pixel_recall": 0.47462314670362266,
+      "far": 0.0010000046700476173,
+      "threshold": 0.8608087301264272
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.32162849258156656,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "tcn_gen2",
+      "pixel_f1": 0.48671543385588245,
+      "pixel_precision": 0.5921327221962818,
+      "pixel_recall": 0.41316053391253277,
+      "far": 0.003428401338799151,
+      "threshold": 0.9865452647219167
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4505551132113842,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_trio",
+      "pixel_f1": 0.621217503709873,
+      "pixel_precision": 0.6695195985407535,
+      "pixel_recall": 0.579415887721009,
+      "far": 0.002658581735672047,
+      "threshold": 0.8654587864885793
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4579198080515615,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.628182435717845,
+      "pixel_precision": 0.6893920836207775,
+      "pixel_recall": 0.5769557677070463,
+      "far": 0.0023990661550383117,
+      "threshold": 0.8579896092424856
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4052762065230473,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5767922414708593,
+      "pixel_precision": 0.5949043130668695,
+      "pixel_recall": 0.5597504418796647,
+      "far": 0.0023245023783602242,
+      "threshold": 0.8608087301264272
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.34217220898465306,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "tcn_gen2",
+      "pixel_f1": 0.5098782506359667,
+      "pixel_precision": 0.645489757549447,
+      "pixel_recall": 0.42135533938617403,
+      "far": 0.002605822569557412,
+      "threshold": 0.9865452647219167
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.4545211465797342,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_trio",
+      "pixel_f1": 0.624977020992136,
+      "pixel_precision": 0.7123689331073807,
+      "pixel_recall": 0.5566841841786654,
+      "far": 0.0018790997881252948,
+      "threshold": 0.8654587864885793
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.4576271959761577,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.6279070495383967,
+      "pixel_precision": 0.7263206679556531,
+      "pixel_recall": 0.5529803661255571,
+      "far": 0.0018538699771628879,
+      "threshold": 0.8579896092424856
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.4038977883892501,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5753948638278841,
+      "pixel_precision": 0.6169597358969635,
+      "pixel_recall": 0.5390769895754999,
+      "far": 0.0018190262425075412,
+      "threshold": 0.8608087301264272
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.3422906893343589,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "tcn_gen2",
+      "pixel_f1": 0.5100097796314159,
+      "pixel_precision": 0.645567204609783,
+      "pixel_recall": 0.42150199249753556,
+      "far": 0.0026058585094590678,
+      "threshold": 0.9865452647219167
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.45442653472049666,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_trio",
+      "pixel_f1": 0.6248875744113479,
+      "pixel_precision": 0.7123188886427109,
+      "pixel_recall": 0.5565728160264284,
+      "far": 0.0018792615176827462,
+      "threshold": 0.8654587864885793
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.4575285664488177,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.6278142013553244,
+      "pixel_precision": 0.7262795609209188,
+      "pixel_recall": 0.552860176733539,
+      "far": 0.0018538340372612322,
+      "threshold": 0.8579896092424856
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.40390028295846503,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5753973951872401,
+      "pixel_precision": 0.6169641121938785,
+      "pixel_recall": 0.5390780922304725,
+      "far": 0.0018190082725567133,
+      "threshold": 0.8608087301264272
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/gen2_tcn.webp",
+      "caption": "Плоская схема ветки GEN2-TCN. Рисунок архитектуры, не сырая трасса."
+    }
+  ]
+}

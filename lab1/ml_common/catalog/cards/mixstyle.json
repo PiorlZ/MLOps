@@ -1,0 +1,33 @@
+{
+  "key": "mixstyle",
+  "title": "MixStyle",
+  "description": "Стиль каналов перемешивается при обучении U-Net и выключается на тесте, а кандидат — среднее с прежним ансамблем. На v8 val смесь имеет pixel IoU 0,3827, сеть одна 0,3721, победитель 0,3867. Решение файла — отклонено, вложенный прирост нулевой, и победитель не заменяется. Падение на val того же домена для случайного стиля ожидаемо и планкой приёмки не перекрыто.",
+  "architecture": "MixStyle после раннего блока, Beta(0,6; 0,6) на обучении. На тесте слой выключен, чтобы не шуметь в оценке.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3720532502889615,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mixstyle_v8.json",
+      "candidate": "unet_mix"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38269375038824144,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mixstyle_v8.json",
+      "candidate": "ens_blend",
+      "threshold": 0.8819271326075063
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.38685234454650197,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mixstyle_v8.json",
+      "candidate": "ens_blend"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

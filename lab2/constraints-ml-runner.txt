@@ -1,0 +1,48 @@
+# Пины ml-runner (constraints для pip -c). Сняты `pip freeze` с рабочего стендового образа
+# haklolarp-ml-runner:stand-454ba59 (healthy, implementation_sha 454ba59, 2026-10-24).
+# Без пинов пересборка того же SHA тянет новые fastapi/pandas/python-dateutil (T-RUNNER, DevOps).
+# requirements-ml-runner.txt / requirements-api.txt задают ЧТО ставить, этот файл — КАКИЕ версии.
+# torch ставится с индекса CPU (Dockerfile.ml-runner), локальная метка +cpu обязательна.
+# Обновление: пересобрать образ без -c, проверить стенд, снова pip freeze → сюда (отдельный PR).
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.15.1
+attrs==26.1.0
+click==8.5.0
+cloudpickle==3.1.2
+fastapi==0.162.0
+filelock==3.32.3
+fsspec==2026.7.0
+h11==0.16.0
+h5py==3.16.0
+idna==3.20
+Jinja2==3.1.6
+joblib==1.6.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+lightgbm==4.7.0
+MarkupSafe==3.0.3
+mpmath==1.3.0
+narwhals==2.27.1
+networkx==3.6.1
+numpy==2.5.4
+opentelemetry-api==1.45.1
+orjson==3.13.0
+pandas==3.1.0
+pydantic==2.14.1
+pydantic_core==2.50.1
+python-dateutil==3.0.0
+PyWavelets==1.10.0
+referencing==0.37.0
+rpds-py==2026.9.1
+scikit-learn==1.9.1
+scipy==1.18.1
+six==1.17.0
+starlette==1.9.0
+sympy==1.14.0
+threadpoolctl==3.7.0
+torch==2.14.1+cpu
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+tzdata==2026.5
+uvicorn==0.54.0

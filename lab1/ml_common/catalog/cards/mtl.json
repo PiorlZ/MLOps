@@ -1,0 +1,38 @@
+{
+  "key": "mtl",
+  "title": "Многозадачный U-Net",
+  "description": "Вторая голова U-Net не меняет правило отбора: официальная цифра — pixel IoU смеси при FAR 1e-3. На v8 val смесь имеет 0,3871, сеть 0,3766, победитель 0,3867. Прирост вложенного k=5 равен 0,000375 и меньше 0,003, а на v10 test смесь имеет 0,3878 против 0,4039 у победителя. Файл ставит beats=false и v10_not_worse=false, строка BEATS_WINNER не записана.",
+  "architecture": "Вес смеси 0,5 задан до val. Alpha по валидации не подбиралась.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3871104742809066,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mtl_v8.json",
+      "candidate": "ens_blend"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.37655832618576696,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mtl_v8.json",
+      "candidate": "unet_mtl"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.38780382335453417,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mtl_v8.json",
+      "candidate": "ens_blend"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.3877719830438514,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mtl_v8.json",
+      "candidate": "ens_blend"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

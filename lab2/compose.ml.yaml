@@ -1,0 +1,83 @@
+# Изолированный ML-стенд. Порт 8080 — main, 8081 — web.
+# api — Dockerfile.ml, loopback ${APP_PORT:-8082}: модуль ml_common.service.app:app без torch.
+# ml-runner — CPU torch, хост-порт ${DTS_ML_RUNNER_PORT:-8083}. Оба сервиса поднимает
+# ops/deploy-ml.sh: docker compose -p haklolarp-ml -f compose.ml.yaml.
+# Preview PR подставляет APP_PORT=9000+N.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+    image: haklolarp-ml-api:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8082}:8082"
+    environment:
+      APP_PORT: "8082"
+      DTS_MODELS_DIR: ${DTS_MODELS_DIR:-/opt/haklolarp-models}
+      # 40 hex. Пустое значение код игнорирует и берёт git sha, если .git есть.
+      DTS_IMPLEMENTATION_SHA: ${DTS_IMPLEMENTATION_SHA:-}
+      DTS_NUM_THREADS: "4"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      NUMEXPR_NUM_THREADS: "4"
+
+  ml-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml-runner
+      args:
+        GIT_SHA: ${DTS_IMPLEMENTATION_SHA:-}
+    image: haklolarp-ml-runner:local
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # 4 ядра по плану perf; на Xeon подставить с numactl -H. Пустой cpuset не задавать.
+    cpuset: "${DTS_ML_CPUSET:-0-3}"
+    mem_limit: "${DTS_ML_MEM_LIMIT:-4g}"
+    ports:
+      - "127.0.0.1:${DTS_ML_RUNNER_PORT:-8083}:8082"
+    environment:
+      APP_PORT: "8082"
+      DTS_APP_MODULE: "${DTS_APP_MODULE:-ml_common.service.app:app}"
+      DTS_IMPLEMENTATION_SHA: "${DTS_IMPLEMENTATION_SHA:-}"
+      DTS_NUM_THREADS: ${DTS_ML_THREADS:-4}
+      DTS_THREAD_CAP: ${DTS_ML_THREADS:-4}
+      OMP_NUM_THREADS: ${DTS_ML_THREADS:-4}
+      MKL_NUM_THREADS: ${DTS_ML_THREADS:-4}
+      OPENBLAS_NUM_THREADS: ${DTS_ML_THREADS:-4}
+      NUMEXPR_NUM_THREADS: ${DTS_ML_THREADS:-4}
+      VECLIB_MAXIMUM_THREADS: ${DTS_ML_THREADS:-4}
+      OMP_DYNAMIC: "FALSE"
+      MKL_DYNAMIC: "FALSE"
+      # Корень реестра. Сервис сам находит ens_gen2@<sha>/manifest.json.
+      # DTS_WEIGHTS_ROOT снаружи не задаём: его выставляет ml_common.service на время запроса.
+      DTS_MODELS_DIR: ${DTS_MODELS_DIR:-/opt/haklolarp-models}
+      # unet_rcnn (экспериментальная): веса в отдельном каталоге, общий каталог весов только для чтения.
+      DTS_UNET_RCNN_DIR: /opt/haklolarp-models-extra/unet_rcnn
+    volumes:
+      - ${DTS_MODELS_HOST:-/opt/haklolarp-models}:/opt/haklolarp-models:ro
+      - ${DTS_UNET_RCNN_HOST:-/opt/haklolarp-ml/models-extra/unet_rcnn}:/opt/haklolarp-models-extra/unet_rcnn:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    networks:
+      - default
+      - ml-access
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ml-access:
+    name: ${DTS_ML_NETWORK:-haklolarp-ml}

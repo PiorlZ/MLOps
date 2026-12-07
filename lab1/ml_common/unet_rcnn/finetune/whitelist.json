@@ -1,0 +1,79 @@
+{
+ "description": "Белый список данных для дообучения unet_rcnn. Только оригинальные реальные записи МГТС (MGTS_data/1..6.csv) по sha256 и будущие записи, которые админ явно пометил source=mgts_real (по умолчанию флаг выключен). Всё остальное (тестовые датасеты, загрузки, синтетика) в обучение не идёт. Самих данных в репозитории нет.",
+ "flag": {
+  "field": "source",
+  "value": "mgts_real",
+  "default": null,
+  "set_by": "admin"
+ },
+ "records": [
+  {
+   "name": "1.csv",
+   "sha256": "3101c6b2716d2a9e14cd32e2e5d758cb8628741cff6f265cc45db2d7e9e8257f",
+   "bytes": 293981086,
+   "shape": [
+    615,
+    11707
+   ],
+   "role": "train"
+  },
+  {
+   "name": "2.csv",
+   "sha256": "f115579accd114e0c5a0d968aea3d2710da8ead421fc8c35c17472047cefdec4",
+   "bytes": 66021877,
+   "shape": [
+    696,
+    2315
+   ],
+   "role": "train"
+  },
+  {
+   "name": "3.csv",
+   "sha256": "0acc4e41dc16dd829110881641cb17f94bffd0c2d5255d539d8f3589cd8cdde3",
+   "bytes": 54647197,
+   "shape": [
+    788,
+    1689
+   ],
+   "role": "train"
+  },
+  {
+   "name": "4.csv",
+   "sha256": "d2f5b3d90078420aea45bac86df3656987a2ca9c548d478d134d3ee6349fde17",
+   "bytes": 49143358,
+   "shape": [
+    708,
+    1691
+   ],
+   "role": "holdout"
+  },
+  {
+   "name": "5.csv",
+   "sha256": "98c1d629ed59478c81fa58b60e891f5587ef9d64ad435655e717a27f64767e46",
+   "bytes": 103710430,
+   "shape": [
+    2711,
+    2364
+   ],
+   "role": "train"
+  },
+  {
+   "name": "6.csv",
+   "sha256": "23e79988fcfb8a186dec06faffa60e6ed7c93ca7cd9969ac4989fd12b9f358c8",
+   "bytes": 227977302,
+   "shape": [
+    1231,
+    4534
+   ],
+   "role": "train"
+  }
+ ],
+ "holdout": {
+  "records_sha256": [
+   "d2f5b3d90078420aea45bac86df3656987a2ca9c548d478d134d3ee6349fde17"
+  ],
+  "mark_fraction": 0.2,
+  "rule": "Запись 4 целиком и ~20 % отметок операторов (по sha256 id отметки) никогда не идут в обучение."
+ },
+ "targets": "Только из данных: медианное отклонение + spatial-Z (features.pseudo_labels, гистерезис) и отметки операторов. Предсказания модели как метки не используются."
+}

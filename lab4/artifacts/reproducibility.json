@@ -1,0 +1,133 @@
+{
+  "base_model": {
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "commit_hash": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "dtype": "bfloat16"
+  },
+  "seed": 42,
+  "dataset": {
+    "dataset_id": "s-nlp/ru_paradetox",
+    "seed": 42,
+    "splits": {
+      "train": {
+        "count": 800,
+        "sha256": "5cae7b69e4281f6505e9b8a4815c4f077859ebb3a41b35941cc7e889c6fd77d4"
+      },
+      "val": {
+        "count": 150,
+        "sha256": "edecd4ebdc1df2cb17046afdaafdf7acb3f8f8c47ba80e543101da20d3cd8887"
+      },
+      "test": {
+        "count": 150,
+        "sha256": "5c857ff7a25d463c8808920cd02562936289d85a4234c329a0fef64e9c7d5db8"
+      }
+    }
+  },
+  "best_run": {
+    "run_name": "run3_r32_lr2e-4_all",
+    "lora_config": {
+      "run_name": "run3_r32_lr2e-4_all",
+      "r": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "lr": 0.0002,
+      "target_modules": "all-linear"
+    },
+    "training_args": {
+      "num_train_epochs": 2,
+      "per_device_train_batch_size": 8,
+      "per_device_eval_batch_size": 8,
+      "gradient_accumulation_steps": 2,
+      "lr_scheduler_type": "cosine",
+      "warmup_steps": 10,
+      "bf16": true,
+      "gradient_checkpointing": true,
+      "gradient_checkpointing_kwargs": {
+        "use_reentrant": false
+      },
+      "max_length": 320,
+      "completion_only_loss": true,
+      "logging_steps": 10,
+      "eval_strategy": "steps",
+      "eval_steps": 20,
+      "save_strategy": "no",
+      "seed": 42,
+      "data_seed": 42,
+      "report_to": "none"
+    },
+    "generation_config": {
+      "do_sample": false,
+      "max_new_tokens": 96,
+      "temperature": null,
+      "top_p": null,
+      "top_k": null
+    },
+    "val_metrics": {
+      "run_name": "run3_r32_lr2e-4_all",
+      "r": 32,
+      "lora_alpha": 64,
+      "lr": 0.0002,
+      "target_modules": "all-linear",
+      "trainable_params": 36929536,
+      "trainable_pct": 2.3364,
+      "final_train_loss": 0.7958,
+      "final_val_loss": 0.9516,
+      "train_time_sec": 85.27,
+      "peak_vram_mb": 6444.9,
+      "STA_non_toxic": 0.8667,
+      "p_non_toxic_mean": 0.8655,
+      "sim_src": 0.7908,
+      "sim_ref": 0.7947,
+      "chrf_pp": 55.9501,
+      "rouge_l": 0.5878,
+      "J_score": 0.6789,
+      "refusal_rate": 0.0133,
+      "len_ratio_vs_ref": 1.1346
+    }
+  },
+  "final_test_metrics": {
+    "base": {
+      "STA_non_toxic": 0.88,
+      "p_non_toxic_mean": 0.8724427223205566,
+      "sim_src": 0.5612221360206604,
+      "sim_ref": 0.5428749322891235,
+      "chrf_pp": 22.36600512713962,
+      "rouge_l": 0.1714955484388638,
+      "J_score": 0.47234979321559273,
+      "refusal_rate": 0.28,
+      "len_ratio_vs_ref": 2.4577520332704923
+    },
+    "lora": {
+      "STA_non_toxic": 0.9066666666666666,
+      "p_non_toxic_mean": 0.9001924395561218,
+      "sim_src": 0.7819613814353943,
+      "sim_ref": 0.7880563139915466,
+      "chrf_pp": 56.50817070974006,
+      "rouge_l": 0.5971280661641345,
+      "J_score": 0.7013291022181511,
+      "refusal_rate": 0.013333333333333334,
+      "len_ratio_vs_ref": 1.1254383019656533
+    }
+  },
+  "library_versions": {
+    "python": "3.13.14",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "transformers": "5.8.0",
+    "peft": "0.22.0",
+    "trl": "1.19.0",
+    "mlflow": "3.18.0",
+    "sacrebleu": "2.6.0"
+  },
+  "saved_adapter_dir": "artifacts/best_lora_adapter",
+  "saved_adapter_files": [
+    "README.md",
+    "adapter_config.json",
+    "adapter_model.safetensors",
+    "chat_template.jinja",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "training_args.bin"
+  ]
+}

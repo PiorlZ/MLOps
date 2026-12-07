@@ -1,0 +1,110 @@
+{
+  "key": "larpathon",
+  "title": "Larpathon, статистика",
+  "description": "Запускаемый вариант помечен beta: статистический ансамбль на очищенном поле, автоэнкодер выключен. Сервис режет карту процентилем 99,2, а не порогом FAR. В протоколе сравнения порог score равен 1,0995, и pixel IoU равен 0,0218 на v8 val, 0,0192 на v8 test и 0,0473 на v10 test. Событийный F1 при IoU ≥ 0,1 на этих сплитах равен 0,05, 0,07 и 0,11. По сводке сравнения на кадре seq0072 (2 потока) статистический прогон занимает около 12 с. Вариант с автоэнкодером в эту кнопку не входит.",
+  "architecture": "Адаптер ml_common.adapters.larpathon вызывает mgts_anomaly с use_ae=false. Оценка складывается из статистических карт поля, затем события берутся по процентилю. Отдельных сохранённых весов у статистического варианта нет.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.02175832043271123,
+      "pixel_precision": 0.2382462188840321,
+      "pixel_recall": 0.02338519860649637,
+      "pixel_f1": 0.04258995497780073,
+      "pixel_iou_ci95": [
+        0.012929256068511105,
+        0.03624408344116878
+      ],
+      "event_precision": 0.028823058446757407,
+      "event_recall": 0.23529411764705882,
+      "event_f1": 0.05135520684736091,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.0995253324518668,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon_stat.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.019231340143707844,
+      "pixel_precision": 0.2014930175686981,
+      "pixel_recall": 0.020817934496534223,
+      "pixel_f1": 0.037736948200584756,
+      "pixel_iou_ci95": [
+        0.009198311692552665,
+        0.034462991541704166
+      ],
+      "event_precision": 0.0387409200968523,
+      "event_recall": 0.23300970873786409,
+      "event_f1": 0.06643598615916955,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.0995253324518668,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon_stat.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.04728249714325978,
+      "pixel_precision": 0.3901974499212054,
+      "pixel_recall": 0.05105513054332221,
+      "pixel_f1": 0.09029559316084304,
+      "pixel_iou_ci95": [
+        0.019736780178832635,
+        0.09235010547010979
+      ],
+      "event_precision": 0.06616961789375582,
+      "event_recall": 0.31981981981981983,
+      "event_f1": 0.10965250965250964,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.0995253324518668,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon_stat.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.047315821515103225,
+      "pixel_precision": 0.3911802459127145,
+      "pixel_recall": 0.051077183642775074,
+      "pixel_f1": 0.0903563577348686,
+      "pixel_iou_ci95": [
+        0.01973767935516741,
+        0.09243855113928909
+      ],
+      "event_precision": 0.06666666666666667,
+      "event_recall": 0.31981981981981983,
+      "event_f1": 0.11033411033411034,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.0995253324518668,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon_stat.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    },
+    {
+      "split": "bench seq0178 652×4687",
+      "infer_s": 9.976747424982022,
+      "load_s": 0.0003272889880463481,
+      "rss_mb": 528.12109375,
+      "threads_requested": 4,
+      "omp": "4",
+      "ae": false,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/bench_larpathon_stat_t4.json",
+      "data_origin": "synthetic",
+      "note": "Синтетика (synth v8/v10/v11), не оценка качества на реальных данных МГТС."
+    }
+  ],
+  "caveat": "Метрики протокола сравнения (pixel IoU, событийный F1, порог FAR 1e-3) сняты на синтетике synth v8/v10 — это не оценка качества на реальных данных МГТС. v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

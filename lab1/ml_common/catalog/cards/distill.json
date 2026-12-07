@@ -1,0 +1,46 @@
+{
+  "key": "distill",
+  "title": "Дистилляция в один U-Net",
+  "description": "Один U-Net ширины 16 учится повторять замороженный ансамбль ens_u2ft_tcn_lgbm, и сравнение идёт без усреднения с учителем. На v8 val pixel IoU ученика равен 0,3667 против 0,3867 у ансамбля. На v8 test IoU ученика равен 0,3792, поле beats равно false по причинам val, nested и transfer. До полосы «близко» ученик не дошёл, и каталог весов выпуска не менялся.",
+  "architecture": "Старт с unet_v810ft, BatchNorm заморожен, потери KL, BCE по карте s и доля жёсткой метки. Ширина 16, не ансамбль из четырёх.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.36668319737667754,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "candidate": "student",
+      "threshold": 0.8766595125208364,
+      "pixel_f1": 0.5366030665782955
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3867126755593486,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "candidate": "winner"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.3791914579390071,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "candidate": "student"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.34842257329556725,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "candidate": "student"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.3482768505263747,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "candidate": "student"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

@@ -1,0 +1,51 @@
+{
+  "key": "unet_v810ft",
+  "title": "U-Net v810ft",
+  "description": "U-Net ширины 16 после дообучения, второй член прежнего ансамбля (det1 на схеме выпуска). На v8 val pixel IoU равен 0,3749, на v8 test 0,3724. На v10 test pixel IoU равен 0,3370. С этой инициализации стартовали GEN2, дистилляция и несколько отклонённых голов. Отдельной кнопки сайта у сети нет.",
+  "architecture": "DTSUNet ширины 16, пулинг 2×2 и временной гейт. Схема: dts_diagrams/03_unet_v810ft. В ансамбле карта усредняется с w24, TCN и пиксельным LightGBM.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.37491591868034885,
+      "pixel_f1": 0.5453655944869633,
+      "far": 0.0010073630674445819,
+      "threshold": 0.9136660695085989,
+      "source": "/workspace/dts_solution/artifacts/eval/stage1_v810ft_v8.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.37239585760759125,
+      "pixel_precision": 0.6127821383602196,
+      "pixel_recall": 0.48699405470996626,
+      "pixel_f1": 0.5426945229297978,
+      "far": 0.002026527586597791,
+      "threshold": 0.9136660695085989,
+      "source": "/workspace/dts_solution/artifacts/eval/stage1_v810ft_v8.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.33696745244089354,
+      "pixel_precision": 0.611824852905529,
+      "pixel_recall": 0.4285975772464941,
+      "pixel_f1": 0.5040772710295888,
+      "far": 0.001549800439203568,
+      "threshold": 0.9136660695085989,
+      "source": "/workspace/dts_solution/artifacts/eval/stage1_v810ft_v10.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/unet_v810ft.webp",
+      "caption": "Плоская схема U-Net v810ft ширины 16. Рисунок архитектуры, не сырая трасса."
+    },
+    {
+      "file": "assets/far_recall_v8.webp",
+      "caption": "Синтетика v8 test: pixel recall против FAR. Кривая «эталон |Z|» — базовый z-метод. Не сырая трасса."
+    }
+  ]
+}

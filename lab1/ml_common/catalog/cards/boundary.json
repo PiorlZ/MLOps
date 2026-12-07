@@ -1,0 +1,80 @@
+{
+  "key": "boundary",
+  "title": "Граница события",
+  "description": "Кандидат — среднее нового U-Net и прежнего ансамбля, а приёмка требует и полный val, и прирост на пяти фолдах. Полный v8 val смеси равен 0,3851 против победителя 0,3867. Вложенный прирост в решении файла положительный, но официальный val ниже победителя, поэтому метод отклонён. Строки BEATS_WINNER нет, и отложенный test в выбор не входил.",
+  "architecture": "U-Net учится на синтетике, чекпойнт выбран по прокси четырёх файлов. Это не порог полного val.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3706247106753188,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "unet_boundary",
+      "pixel_f1": 0.5408113654870687,
+      "pixel_precision": 0.6704758811012499,
+      "pixel_recall": 0.4531716912094254,
+      "far": 0.0010000200320463583,
+      "threshold": 0.9713440537462698
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38510530175300356,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.5560664611789592,
+      "pixel_precision": 0.6695032906445295,
+      "pixel_recall": 0.4755003812092542,
+      "far": 0.0010000046700476173,
+      "threshold": 0.9039751291285024
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5577398310861991,
+      "pixel_precision": 0.6761478012462642,
+      "pixel_recall": 0.47462314670362266,
+      "far": 0.0010000046700476173,
+      "threshold": 0.8608087301264272
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.37600723363903293,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "unet_boundary",
+      "pixel_f1": 0.5465192688626093,
+      "pixel_precision": 0.5878876420264244,
+      "pixel_recall": 0.510590151762809,
+      "far": 0.0022437716727839487,
+      "threshold": 0.9713440537462698
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.39039432965408283,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "ens_blend",
+      "pixel_f1": 0.5615591509945373,
+      "pixel_precision": 0.588183981063699,
+      "pixel_recall": 0.5372403437519047,
+      "far": 0.002222710676213471,
+      "threshold": 0.9039751291285024
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4052762065230473,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "candidate": "ens_u2ft_tcn_lgbm",
+      "pixel_f1": 0.5767922414708593,
+      "pixel_precision": 0.5949043130668695,
+      "pixel_recall": 0.5597504418796647,
+      "far": 0.0023245023783602242,
+      "threshold": 0.8608087301264272
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

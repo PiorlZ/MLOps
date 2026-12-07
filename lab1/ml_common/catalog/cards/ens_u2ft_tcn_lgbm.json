@@ -1,0 +1,99 @@
+{
+  "key": "ens_u2ft_tcn_lgbm",
+  "title": "Прежний победитель",
+  "description": "Это прежний чемпион сессии: равное среднее U-Net w24, U-Net v810ft, TCN и пиксельного LightGBM. В том же протоколе, что и ens_gen2, pixel IoU равен 0,3867 на v8 val и 0,4053 на v8 test при пороге 0,860809. Событийный F1 при IoU ≥ 0,1 равен 0,38 на v8 val и 0,31 на v8 test. Те же пиксельные числа опубликованы в artifacts/eval/r7_ens_u2ft_tcn_lgbm.json. GEN2 обошёл эту карту по val, и кнопка сайта на неё не ставится. Оговорка v10 и v11 относится и к этому ряду: близкие цифры v11 не новая выборка.",
+  "architecture": "Четыре карты усредняются. Порог режет фон. Этап 2 (EventNet и LightGBM) живёт уже в выпуске ens_gen2 и к этой исследовательской карточке отдельно не подключён. Запускать ключ через model= нельзя.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "pixel_precision": 0.6761478012462642,
+      "pixel_recall": 0.47462314670362266,
+      "pixel_f1": 0.5577398310861991,
+      "pixel_iou_ci95": [
+        0.2784582535232842,
+        0.5552770942801923
+      ],
+      "event_precision": 0.284789644012945,
+      "event_recall": 0.5751633986928104,
+      "event_f1": 0.380952380952381,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8608087301264272,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/winner.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4052762065230473,
+      "pixel_precision": 0.5949043130668695,
+      "pixel_recall": 0.5597504418796647,
+      "pixel_f1": 0.5767922414708593,
+      "pixel_iou_ci95": [
+        0.3228587796865808,
+        0.49058766564207107
+      ],
+      "event_precision": 0.21782178217821782,
+      "event_recall": 0.5339805825242718,
+      "event_f1": 0.30942334739803096,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8608087301264272,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/winner.json"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.4038977883892501,
+      "pixel_precision": 0.6169597358969635,
+      "pixel_recall": 0.5390769895754999,
+      "pixel_f1": 0.5753948638278841,
+      "pixel_iou_ci95": [
+        0.32509553038924655,
+        0.48692289455351306
+      ],
+      "event_precision": 0.2955665024630542,
+      "event_recall": 0.5405405405405406,
+      "event_f1": 0.3821656050955414,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8608087301264272,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/winner.json"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.40390028295846503,
+      "pixel_precision": 0.6169641121938785,
+      "pixel_recall": 0.5390780922304725,
+      "pixel_f1": 0.5753973951872401,
+      "pixel_iou_ci95": [
+        0.3251283177653305,
+        0.48686644698195913
+      ],
+      "event_precision": 0.2972972972972973,
+      "event_recall": 0.545045045045045,
+      "event_f1": 0.3847376788553259,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 0.8608087301264272,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/winner.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/far_recall_v8.webp",
+      "caption": "Синтетика v8 test: pixel recall против FAR. Кривая «эталон |Z|» — базовый z-метод. Не сырая трасса."
+    },
+    {
+      "file": "assets/ens_gen2_pipeline.webp",
+      "caption": "Схема выпуска ens_gen2: четыре члена, смесь с U-Net GEN2, порог и этап 2. Рисунок, не сырая трасса."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "key": "mae",
+  "title": "Маскированный реконструктор",
+  "description": "Маскированный реконструктор фона считает скор как CDF модуля остатка dT_space, и сам по себе это слабый детектор. Одиночная карта mae на v8 val имеет pixel IoU 0,0488, а смесь ens_mean4 — 0,3995 против победителя 0,3867. Поле accept в файле равно false из-за абсолютной планки вложенных фолдов, тогда как блок promote того же файла пишет accepted по приросту на тех же фолдах и оставляет флаг mae выключенным. Каталог весов выпуска не менялся, кнопка сайта не добавлялась, а числа v11 читаются только вместе с оговоркой.",
+  "architecture": "Реконструктор скрытых полос dT_space и dT_time, смеси с ансамблем фиксированы до просмотра val. Схема: dts_diagrams/08_mae.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.04875264120900737,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "candidate": "mae",
+      "threshold": 0.531250000001
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.39949428362260164,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "candidate": "ens_mean4",
+      "pixel_f1": 0.5709123478354019,
+      "threshold": 0.7626513242731557
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.4335810955254806,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "candidate": "ens_mean4"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.42985172640824276,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "candidate": "ens_mean4"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.42981755057575416,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "candidate": "ens_mean4"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/mae.webp",
+      "caption": "Плоская схема маскированного реконструктора. Рисунок архитектуры, не сырая трасса."
+    }
+  ]
+}

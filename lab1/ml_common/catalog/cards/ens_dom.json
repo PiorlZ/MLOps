@@ -1,0 +1,51 @@
+{
+  "key": "ens_dom",
+  "title": "Смесь с доменным U-Net",
+  "description": "Смесь половины прежнего победителя и U-Net, дообученного шумом по измеренной автокорреляции. Точный v8 val pixel IoU равен 0,389763 против 0,386712 у победителя. Бутстреп 1000 перестановок, seed 0: 95% интервал дельты IoU равен [-0,0045; 0,0147] и включает нуль. На v10 test IoU смеси 0,4047 при IoU победителя 0,4039. Файл models_release не менялся.",
+  "architecture": "Равная смесь ens_u2ft_tcn_lgbm и unet_dom. Веса лежат отдельно в models_release_dom и в кнопку сайта не подключены.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38976295844350645,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json",
+      "candidate": "ens_dom",
+      "pixel_f1": 0.5609056653517799,
+      "threshold": 0.8960151672373281
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json",
+      "candidate": "ens_u2ft_tcn_lgbm"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.40468480933155365,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json",
+      "candidate": "ens_dom",
+      "pixel_f1": 0.5761930457895829
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.4046571477039054,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json",
+      "candidate": "ens_dom"
+    },
+    {
+      "split": "bootstrap дельты v8 val",
+      "iou_delta_point": 0.0030506002243609887,
+      "iou_delta_ci95": [
+        -0.004474245500409404,
+        0.014680175035520738
+      ],
+      "includes_zero": true,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В docs/S3_DOM.md попадание тревожной зоны на карточках: yes 8/15, no 0/5, unclear 0/1, у выпуска те же 8/15 и 0/5. Это описание, порог по карточкам не выбирался."
+  },
+  "images": []
+}

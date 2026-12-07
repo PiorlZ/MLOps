@@ -1,0 +1,70 @@
+{
+  "key": "unet_rcnn_v2",
+  "title": "U-Net + R-CNN (экспериментальная)",
+  "description": "Faster R-CNN поверх энкодера U-Net: рамки и уверенность зон предсказывает сеть (FPN, RPN, RoIAlign, голова рамок); только стенд, на прод не идёт. Обучение без ручной разметки на реальных записях МГТС из белого списка: псевдорамки — связные компоненты меток Spatial Z, стационарные полосы скрывает фильтр всей записи, как у unet_rcnn. Подключённая версия e3e191200106 обучена с нуля на всех шести записях (финал после leave-one-record-out CV), отложенной записи у неё нет. Её качество — среднее по 6 фолдам CV, каждая запись отложена целиком: доля найденных нестационарных событий fiber_nn 0,26 ± 0,18, precision 0,59 ± 0,34, AP@0,5 без класса 0,16 ± 0,19 (5 записей; на записи 3 псевдорамок нет; не проверено ML Reviewer до T-LORO (#284)). Остальные строки метрик — для прежних весов 352fc76aea8d с отложенной записью 4: там найдено 38 % нестационарных событий fiber_nn (у U-Net + регионы 75 %), AP@0.5 без класса 0,30, на плотной записи 5 — 81 % событий. Около 3,9 с на 4.csv на 4 потоках CPU.",
+  "architecture": "Энкодер U-Net run2 (base 24, 4 уровня, GroupNorm, вход 4 канала). FPN 64 канала на страйдах 2/4/8/16, RPN с якорями высота/ширина 0,25–16, RoIAlign 7×7 (билинейная выборка, чистый torch), два FC по 256, классы фон/нагрев/охлаждение(/стационарная), регрессия рамки по классу. Контур зоны — маска декодера U-Net внутри рамки. Порог уверенности берётся из manifest.json весов (det_thr; у финальной CV-модели e3e191200106 — 0,833, среднее по фолдам leave-one-record-out), без поля — 0,7. Веса unet_rcnn_v2.pt, sha256 из manifest.json.",
+  "metrics": [
+    {
+      "split": "LORO-CV 6 фолдов vs fiber_nn transient (e3e191200106)",
+      "event_recall": "0,26 ± 0,18",
+      "precision": "0,59 ± 0,34",
+      "ap50_class_agnostic": "0,16 ± 0,19",
+      "data_origin": "real",
+      "note": "Среднее по фолдам leave-one-record-out; эталон — события fiber_nn и псевдорамки, не ручная разметка. Не проверено ML Reviewer до T-LORO (#284).",
+      "source": "/workspace/rel/notes_v2_cv.md"
+    },
+    {
+      "split": "real/4 holdout vs fiber_nn transient",
+      "event_recall": 0.375,
+      "precision": 0.64,
+      "zones": 11,
+      "infer_s": 3.87,
+      "threads": 4,
+      "source": "eval_rcnn.py, unet_rcnn_v2@352fc76aea8d, порог 0,7",
+      "data_origin": "real",
+      "note": "Веса 352fc76aea8d, не e3e191200106."
+    },
+    {
+      "split": "real/4 holdout vs pseudo boxes",
+      "ap50_class_agnostic": 0.3,
+      "ap50_hot": 0.47,
+      "seg_miou": 0.97,
+      "source": "eval_rcnn.py",
+      "data_origin": "real",
+      "note": "Веса 352fc76aea8d, не e3e191200106."
+    },
+    {
+      "split": "real/5 vs fiber_nn transient",
+      "event_recall": 0.81,
+      "precision": 0.87,
+      "zones": 71,
+      "source": "eval_rcnn.py",
+      "data_origin": "real",
+      "note": "Веса 352fc76aea8d, не e3e191200106."
+    },
+    {
+      "split": "real/1 vs fiber_nn transient",
+      "event_recall": 0.78,
+      "precision": 0.93,
+      "zones": 14,
+      "source": "eval_rcnn.py",
+      "data_origin": "real",
+      "note": "Веса 352fc76aea8d, не e3e191200106."
+    },
+    {
+      "split": "real/6 vs fiber_nn transient",
+      "event_recall": 0.52,
+      "precision": 0.87,
+      "zones": 15,
+      "source": "eval_rcnn.py",
+      "data_origin": "real",
+      "note": "Веса 352fc76aea8d, не e3e191200106."
+    }
+  ],
+  "caveat": "Экспериментальная. На отложенной записи 4 пропускает больше событий, чем U-Net + регионы, и рамки хуже совпадают с псевдометками; на записи 5 зон заметно больше (71 против 13), но это в основном реальные события fiber_nn. Метрики сравнивают с другой моделью (fiber_nn) и с псевдометками, а не с ручной разметкой. Тестовые наборы v10 и v11 пересекаются: 42 из 45 файлов test совпадают, поэтому v11 для этой модели не считался.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "Карточки оператора для этой модели не прогонялись: сеть училась на псевдорамках реальных трасс, такая проверка не была бы независимой."
+  },
+  "images": []
+}

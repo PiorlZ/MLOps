@@ -1,0 +1,18 @@
+{
+  "dataset_id": "s-nlp/ru_paradetox",
+  "seed": 42,
+  "splits": {
+    "train": {
+      "count": 800,
+      "sha256": "5cae7b69e4281f6505e9b8a4815c4f077859ebb3a41b35941cc7e889c6fd77d4"
+    },
+    "val": {
+      "count": 150,
+      "sha256": "edecd4ebdc1df2cb17046afdaafdf7acb3f8f8c47ba80e543101da20d3cd8887"
+    },
+    "test": {
+      "count": 150,
+      "sha256": "5c857ff7a25d463c8808920cd02562936289d85a4234c329a0fef64e9c7d5db8"
+    }
+  }
+}

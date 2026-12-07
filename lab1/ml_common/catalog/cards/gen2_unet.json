@@ -1,0 +1,66 @@
+{
+  "key": "gen2_unet",
+  "title": "U-Net GEN2",
+  "description": "U-Net, дообученный аугментацией генератора GEN2 с инициализации unet_v810ft. Одна сеть детектором выпуска не является. На v8 val её pixel IoU равен 0,2333 при точности 0,732 и полноте 0,255. На v8 test pixel IoU равен 0,2780, на v10 test 0,2415. Смесь этой карты с прежним победителем принята по val: IoU 0,4106 против 0,3867. Именно смесь стала ens_gen2, не эта сеть.",
+  "architecture": "DTSUNet ширины 16, BatchNorm заморожен, обучение на синтетике v8 и v10 с генератором узкой статической точки, широкого сдвига, цикла HVAC и артефакта прибора. Схема: dts_diagrams/07_gen2_unet. Веса: models_release_gen2/s3_gen2_unet.pt, в git каталога их нет.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.23329830742920607,
+      "pixel_precision": 0.7315333525844644,
+      "pixel_recall": 0.25514330345767366,
+      "pixel_f1": 0.3783323240190174,
+      "far": 0.0010000200320463583,
+      "threshold": 0.9868049025545583,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.2780245899599293,
+      "pixel_precision": 0.8124206436989203,
+      "pixel_recall": 0.29709606103757225,
+      "pixel_f1": 0.4350848835680797,
+      "far": 0.0009634237952035422,
+      "threshold": 0.9868049025545583,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.2415441633345273,
+      "pixel_precision": 0.8202395812647167,
+      "pixel_recall": 0.25504519782732865,
+      "pixel_f1": 0.3891028132028591,
+      "far": 0.0008016215364829086,
+      "threshold": 0.9868049025545583,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.24141911659563986,
+      "pixel_precision": 0.8187993826286426,
+      "pixel_recall": 0.25504519782732865,
+      "pixel_f1": 0.3889405493572335,
+      "far": 0.0008105346320935595,
+      "threshold": 0.9868049025545583,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.4106385680480887,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json",
+      "candidate": "ens_blend",
+      "note": "принятая смесь, это уже ens_gen2"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/gen2_unet.webp",
+      "caption": "Плоская схема U-Net GEN2. Рисунок архитектуры, не сырая трасса."
+    }
+  ]
+}

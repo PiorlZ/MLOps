@@ -1,0 +1,55 @@
+{
+ "schema": "dts-loro-config/1",
+ "seed": 20261024,
+ "records": [1, 2, 3, 4, 5, 6],
+ "cache_dir": "/workspace/unet/cache",
+ "whitelist": "ml_common/unet_rcnn/finetune/whitelist.json",
+ "primary_match": "iou",
+ "match": {
+  "iou": {"mode": "iou", "iou_thr": 0.1, "polarity_aware": true},
+  "tolerance": {"mode": "tolerance", "tol_x_m": 2.0, "tol_t_s": 600.0, "polarity_aware": true}
+ },
+ "bootstrap": {"n": 1000, "alpha": 0.05},
+ "gold": {"spatial_z": true, "fiber_nn_ref": "/workspace/unet/run3/zones.pkl"},
+ "criteria_gold": ["spatial_z", "analyst"],
+ "analyst_marks": [],
+ "analyst_marks_dirs": ["/workspace/t_loro/marks"],
+ "models": [
+  {"name": "unet_rcnn@463c700b549a", "kind": "unet", "family": "unet_rcnn", "weights": "/workspace/unet/weights/run2/unet_rcnn.pt",
+   "train_records": [1, 2, 3, 5, 6], "note": "run2, первые 80% строк записей 1,2,3,5,6; запись 4 отложена"},
+  {"name": "unet_rcnn@184f3ebf0a8e", "kind": "unet", "family": "unet_rcnn", "weights": "/workspace/t_loro/weights/184f/unet_rcnn/unet_rcnn.pt",
+   "train_records": [1, 2, 3, 5, 6], "note": "дообучение от 463c, whitelist без записи 4, отметок 0"},
+  {"name": "unet_rcnn_v2@51d520ad (rcnn1)", "kind": "rcnn", "family": "unet_rcnn_v2", "weights": "/workspace/unet/weights/rcnn1/unet_rcnn_v2.pt",
+   "train_records": [1, 2, 3, 5, 6], "note": "init 463c; порог DET_THR 0.7 (det_thr в manifest нет)"},
+  {"name": "unet_rcnn_v2@352fc76aea8d (rcnn2)", "kind": "rcnn", "family": "unet_rcnn_v2", "weights": "/workspace/unet/weights/rcnn2/unet_rcnn_v2.pt",
+   "train_records": [1, 2, 3, 5, 6], "note": "init 463c; порог 0.7"},
+  {"name": "unet_rcnn_v2@5f0aef17 (rcnn3)", "kind": "rcnn", "family": "unet_rcnn_v2", "weights": "/workspace/unet/weights/rcnn3/unet_rcnn_v2.pt",
+   "train_records": [1, 2, 3, 5, 6], "note": "дообучение от 352fc76a; порог 0.7"},
+  {"name": "unet_rcnn_v2@e3e191200106", "kind": "rcnn", "family": "unet_rcnn_v2", "weights": "/workspace/unet/cv/final/unet_rcnn_v2.pt",
+   "train_records": [1, 2, 3, 4, 5, 6], "note": "финал CV: все 6 записей, holdout нет — все оценки внутри обучения; порог 0.833 = среднее фолдов"},
+  {"name": "ens_gen2@d0e60b4c5277", "kind": "service", "family": "ens_gen2", "role": "comparator", "in_criteria": false,
+   "service_model": "ens_gen2", "models_dir": "/workspace/plan_work/pipeline/weights",
+   "weights": "/workspace/plan_work/pipeline/weights/ens_gen2@d0e60b4c5277/manifest.json",
+   "train_records": [], "oos_note": "фоны синтетики взяты из этих записей",
+   "note": "компаратор, не кандидат; обучен на 100% синтетике (фоны из 1–6.csv)"}
+ ],
+ "loro_prebuilt": [
+  {"family": "unet_rcnn(463c-recipe)", "kind": "unet", "pattern": "/workspace/t_loro/out/loro_463c/fold{k}", "weights_name": "unet_rcnn.pt",
+   "note": "настоящий LORO рецепта 463c: train_loro.py, с нуля, 23456 итераций, seed 0, запись k не открывается"},
+  {"family": "unet_rcnn_v2", "kind": "rcnn", "pattern": "/workspace/unet/cv/fold{k}", "weights_name": "unet_rcnn_v2.pt",
+   "note": "настоящий LORO: фолд k обучен с нуля без записи k (cv_rcnn.py@6f7ce2d), порог — по хвостам обучающих записей"},
+  {"family": "unet_head(v2-LORO)", "kind": "unet", "pattern": "/workspace/unet/cv/fold{k}", "weights_name": "unet_head.pt",
+   "note": "U-Net-ветка тех же весов фолда (unet.* из state_dict) через analyze_field_unet — прокси LORO для архитектуры 463c"}
+ ],
+ "comparisons": [
+  ["unet_rcnn(463c-recipe)@LORO", "unet_rcnn_v2@LORO"],
+  ["unet_rcnn(463c-recipe)@LORO", "unet_head(v2-LORO)@LORO"],
+  ["unet_rcnn(463c-recipe)@LORO", "ens_gen2@d0e60b4c5277"]
+ ],
+ "synthetic": {"dir": "/workspace/dts_solution/artifacts/cache/v8/test", "limit": 8,
+   "models": ["unet_rcnn@463c700b549a", "unet_rcnn_v2@e3e191200106"]},
+ "legacy_reference": {
+  "v2_loro_cv": "recall 0,26 ± 0,18, precision 0,59 ± 0,34, AP@0,5 0,16 ± 0,19 (против fiber_nn после фильтра стационарности, многие-к-одному, σ по 6 фолдам ddof=0)",
+  "source": "box:/workspace/rel/notes_v2_cv.md; box:/workspace/unet/cv/fold*/eval.json (cv_eval.py, aggregate.py); релиз weights-unet_rcnn_v2-e3e191200106"
+ }
+}

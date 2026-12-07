@@ -1,0 +1,100 @@
+{
+  "key": "larpathon_ae",
+  "title": "Larpathon с автоэнкодером",
+  "description": "Исследовательский прогон larpathon с автоэнкодером, который учится на переданном поле, а не на сохранённом датасете. При пороге FAR 1e-3 pixel IoU равен 0,0224 на v8 val, 0,0242 на v8 test и 0,0485 на v10 test. Событийный F1 при IoU ≥ 0,1 равен 0,05, 0,06 и 0,10. Сводка сравнения ставит этот вариант на уровень статистического. По тому же тексту на кадре seq0072 автоэнкодер занимает около 21 с на эпоху. Адаптер сервиса держит use_ae=false, поэтому ключ не запускается.",
+  "architecture": "Поверх статистических карт включается автоэнкодер патчей из mgts_anomaly. Отдельного релизного чекпойнта в каталоге нет: сеть поднимается на текущем поле.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.022399950511846227,
+      "pixel_precision": 0.24404664651580754,
+      "pixel_recall": 0.024070065958768972,
+      "pixel_f1": 0.043818371666845435,
+      "pixel_iou_ci95": [
+        0.01299478727846476,
+        0.03924549394235554
+      ],
+      "event_precision": 0.02514792899408284,
+      "event_recall": 0.2222222222222222,
+      "event_f1": 0.045182724252491695,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.3918066024790274,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.024204504025597626,
+      "pixel_precision": 0.2300002903066606,
+      "pixel_recall": 0.026338798419760747,
+      "pixel_f1": 0.04726498258982991,
+      "pixel_iou_ci95": [
+        0.014269486585428625,
+        0.03750229232937707
+      ],
+      "event_precision": 0.0357379219060225,
+      "event_recall": 0.2621359223300971,
+      "event_f1": 0.0629004076878276,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.3918066024790274,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon.json"
+    },
+    {
+      "split": "v10/test",
+      "pixel_iou": 0.0485178664072305,
+      "pixel_precision": 0.36936805149210067,
+      "pixel_recall": 0.05289987231255417,
+      "pixel_f1": 0.09254561693541387,
+      "pixel_iou_ci95": [
+        0.02274927364562532,
+        0.09002048352807016
+      ],
+      "event_precision": 0.05967865340474369,
+      "event_recall": 0.35135135135135137,
+      "event_f1": 0.10202746893394375,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.3918066024790274,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon.json"
+    },
+    {
+      "split": "v11/test",
+      "pixel_iou": 0.048566434415284895,
+      "pixel_precision": 0.3701944577235647,
+      "pixel_recall": 0.05294067054654197,
+      "pixel_f1": 0.09263396733153514,
+      "pixel_iou_ci95": [
+        0.022750724990698024,
+        0.09011298920916787
+      ],
+      "event_precision": 0.06,
+      "event_recall": 0.35135135135135137,
+      "event_f1": 0.10249671484888305,
+      "event_hit": "IoU≥0.1",
+      "far_target": 0.001,
+      "threshold": 1.3918066024790274,
+      "n_seq": 45,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/larpathon.json"
+    },
+    {
+      "split": "bench seq0178 652×4687",
+      "infer_s": 20.17909612398944,
+      "load_s": 0.00034316699020564556,
+      "rss_mb": 643.14453125,
+      "threads_requested": 4,
+      "omp": "4",
+      "ae": true,
+      "source": "/workspace/plan_work/compare/artifacts/metrics/bench_larpathon_t4.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

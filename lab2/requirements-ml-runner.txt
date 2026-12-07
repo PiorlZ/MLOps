@@ -1,0 +1,9 @@
+# Runtime ml-runner. torch ставится отдельно с индекса CPU (см. Dockerfile.ml-runner).
+# requirements-api.txt: fastapi, uvicorn, numpy, scipy, PyWavelets, orjson, pydantic, jsonschema.
+# h5py нужен field_ensemble и в базовый файл API не входит.
+-r requirements-api.txt
+pandas
+scikit-learn
+lightgbm
+joblib
+h5py

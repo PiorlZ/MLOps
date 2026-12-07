@@ -1,0 +1,36 @@
+[project]
+name = "haklolarp-ml"
+version = "0.1.0"
+description = "ML pipeline for indoor DTS fibre temperature (MGTS hackathon)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pandas",
+  "PyWavelets",
+  "orjson",
+  "matplotlib",
+]
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn"]
+train = ["torch", "lightgbm"]
+dev = ["pytest", "httpx"]
+ssl = ["torch"]
+anomaly = ["stumpy", "anomalib", "chronos-forecasting", "ads-evt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+# Minimal lint contract: pyflakes-level (F) + hard syntax errors (E9).
+# Heavier default rules (BLE blind-except, PLR/PLW) are intentionally OFF:
+# fail-open `except Exception` with a comment is the relay/watchdog pattern.
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E9"]
+
+[tool.setuptools.packages.find]
+include = ["fiber*", "ml_common*"]

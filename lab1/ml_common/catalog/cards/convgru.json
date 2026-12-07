@@ -1,0 +1,32 @@
+{
+  "key": "convgru",
+  "title": "ConvGRU",
+  "description": "Временная свёртка смешивается с прежним ансамблем или подменяет член, а выбор делает полный v8 val при FAR 1e-3. Выбран ens_replace с pixel IoU 0,3867, и это число совпадает с победителем в том же файле. Одиночный convgru на v8 val имеет 0,3747, смесь ens_blend 0,3828. Файл ставит beats_winner=false: планка вложенных фолдов не взята, и выпуск не менялся.",
+  "architecture": "Три заранее заданных кандидата: сеть одна, равная смесь и замена члена. Планка скрипта — 0,3897 на вложенном micro-IoU.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.37472698004129956,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_convgru_v8.json",
+      "candidate": "convgru"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.3828293265737766,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_convgru_v8.json",
+      "candidate": "ens_blend"
+    },
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.38671235821914546,
+      "source": "/workspace/dts_solution/artifacts/eval/s3_convgru_v8.json",
+      "candidate": "ens_replace"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": []
+}

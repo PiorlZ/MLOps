@@ -1,0 +1,47 @@
+{
+  "key": "pixel_lgbm",
+  "title": "Пиксельный LightGBM",
+  "description": "Пиксельный LightGBM — четвёртый член прежнего ансамбля (det3 на схеме выпуска). В журнале stage1 pixel IoU при FAR 1e-3 равен 0,2662 на v8 val и 0,3489 на v8 test. На v10 test pixel IoU равен 0,3572. Порог члена 0,9757. Отдельной схемы-нейросети у него нет: это бустинг по признакам клетки. Как model= ключ не принимается.",
+  "architecture": "LightGBM на пиксельных признаках, без свёрточной башни. В ансамбле его вероятность усредняется с тремя нейросетями. Файл весов в выпуске — det3_pixel_lgbm.joblib, каталог его не копирует.",
+  "metrics": [
+    {
+      "split": "v8/val",
+      "pixel_iou": 0.26623198556250993,
+      "pixel_f1": 0.420510599318401,
+      "far": 0.0010000046700476173,
+      "threshold": 0.9756798148165212,
+      "source": "/workspace/dts_solution/artifacts/eval/stage1_v8_round1.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.3489480767675409,
+      "pixel_precision": 0.6597658095720828,
+      "pixel_recall": 0.4255198665772749,
+      "pixel_f1": 0.5173632444085152,
+      "far": 0.0024211736607551485,
+      "threshold": 0.9756798148165212,
+      "source": "/workspace/dts_solution/artifacts/eval/stage1_v8_round1.json"
+    },
+    {
+      "split": "v8/test",
+      "pixel_iou": 0.3572371502395863,
+      "pixel_precision": 0.6877279719720075,
+      "pixel_recall": 0.4264032938509343,
+      "pixel_f1": 0.5264181726480519,
+      "far": 0.0023504875382434247,
+      "threshold": 0.9756798148165212,
+      "source": "/workspace/dts_solution/artifacts/eval/v10_pixel_lgbm.json"
+    }
+  ],
+  "caveat": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards": {
+    "label": "мнение, не эталон",
+    "text": "В файлах метрик этой модели разбор карточек оператора не приведён. Любое совпадение с карточками оператора остаётся мнением, не эталоном: порог по ним не выбирался."
+  },
+  "images": [
+    {
+      "file": "assets/far_recall_v8.webp",
+      "caption": "Синтетика v8 test: pixel recall против FAR. Кривая «эталон |Z|» — базовый z-метод. Не сырая трасса."
+    }
+  ]
+}

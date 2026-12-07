@@ -1,0 +1,65 @@
+# CPU-образ ml-runner. Веса в образ не копируются: их монтируют в /opt/haklolarp-models.
+# Деплой ml поднимает этот файл через compose.ml.yaml (ops/deploy-ml.sh).
+# Потоки OMP/MKL по умолчанию 4; compose и docker run переопределяют те же переменные.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app \
+    APP_PORT=8082 \
+    DTS_APP_MODULE=ml_common.service.app:app \
+    DTS_NUM_THREADS=4 \
+    DTS_THREAD_CAP=4 \
+    OMP_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4 \
+    OPENBLAS_NUM_THREADS=4 \
+    NUMEXPR_NUM_THREADS=4 \
+    VECLIB_MAXIMUM_THREADS=4 \
+    OMP_DYNAMIC=FALSE \
+    MKL_DYNAMIC=FALSE \
+    DTS_MODELS_DIR=/opt/haklolarp-models \
+    HOME=/home/mlrunner \
+    XDG_CACHE_HOME=/tmp/mlrunner-cache \
+    TORCH_HOME=/tmp/mlrunner-torch
+
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 mlrunner \
+    && useradd --system --uid 10001 --gid mlrunner --home-dir /home/mlrunner --create-home --shell /usr/sbin/nologin mlrunner \
+    && mkdir -p /tmp/mlrunner-cache /tmp/mlrunner-torch \
+    && chmod 1777 /tmp
+
+WORKDIR /app
+
+COPY requirements-ml-runner.txt requirements-api.txt constraints-ml-runner.txt ./
+# Версии зафиксированы constraints-ml-runner.txt (pip freeze рабочего стендового образа):
+# пересборка того же SHA даёт те же пакеты.
+# hadolint ignore=DL3013
+RUN pip install --no-cache-dir -c constraints-ml-runner.txt -r requirements-ml-runner.txt \
+    && pip install --no-cache-dir -c constraints-ml-runner.txt torch --index-url https://download.pytorch.org/whl/cpu
+
+COPY ml_common ./ml_common
+COPY fiber ./fiber
+COPY field_ensemble/dts ./field_ensemble/dts
+COPY solutions/larpathon/mgts_anomaly.py ./solutions/larpathon/mgts_anomaly.py
+COPY ops/ml-runner-entrypoint.sh /usr/local/bin/ml-runner-entrypoint
+
+RUN chmod 0755 /usr/local/bin/ml-runner-entrypoint \
+    && chown -R mlrunner:mlrunner /app /home/mlrunner
+
+# Sha кода сборки (ops/deploy-ml.sh: git rev-parse HEAD). .git в образ не копируется,
+# поэтому sha кладём файлом; DTS_IMPLEMENTATION_SHA в env по-прежнему главнее.
+ARG GIT_SHA=""
+RUN printf '%s\n' "$GIT_SHA" > /app/IMPLEMENTATION_SHA
+
+USER mlrunner
+
+EXPOSE 8082
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health', timeout=3)"
+
+ENTRYPOINT ["/usr/local/bin/ml-runner-entrypoint"]

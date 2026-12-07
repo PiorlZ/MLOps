@@ -1,0 +1,759 @@
+{
+  "schema": "dts-model-catalog/1",
+  "default_model": "unet_rcnn",
+  "selector_default": "unet_rcnn",
+  "default_model_key": "unet_rcnn@463c700b549a",
+  "default_note": "С 2026-10-24 модель по умолчанию — unet_rcnn с весами 463c700b549a (решение пользователя, вариант A T-SYNTH-PROD). ens_gen2 выведена из работы: обучена и откалибрована только на синтетике.",
+  "http_fallback_until_web_sends_model": "fiber",
+  "http_fallback_note": "Пока сайт не присылает model, HTTP без query по сверке с PR #81 должен отдавать fiber. default_model каталога — рекомендация селектора, не молчаливый fallback.",
+  "protocol": "Только синтетика, не оценка качества. Сравнение запускаемых моделей: порог FAR 1e-3 по фону synth v8 val, bootstrap по последовательностям, событие засчитывается при IoU ≥ 0,1. Реальные данные в обучение и калибровку не входят. Источник: /workspace/plan_work/COMPARISON_READY.md и compare/artifacts/metrics. Качество моделей оценивается только на реальных данных МГТС (RULES §4.5).",
+  "v10_v11_note": "v10 и v11 не независимы: по sha256 файлов в test совпадают 42 из 45, различаются только seq0118, seq0201 и seq0264 (шаблон F5), маски событий у них те же. В val совпадают 41 из 45, отдельного train-кэша v11 нет. v11 не считается отдельной репликой v10. Источник оговорки: /workspace/plan_work/COMPARISON_READY.md.",
+  "operator_cards_note": "Карточки операторов — мнение, не эталон.",
+  "models": [
+    {
+      "key": "ens_gen2",
+      "title": "Ансамбль GEN2",
+      "kind": "runnable",
+      "runnable": false,
+      "default": false,
+      "status": "withdrawn",
+      "short_description": "Выведена из работы 2026-10-24: обучена и откалибрована только на синтетике, реальные данные МГТС не участвовали. Запуск отклоняется.",
+      "score": {
+        "name": "ens_blend_probability",
+        "unit": "probability",
+        "threshold": 0.8579896092424856,
+        "meaning": "Вероятность смеси 0,5·ens_u2ft_tcn_lgbm + 0,5·U-Net GEN2. Порог — квантиль фона всего synth v8 val при FAR 1e-3."
+      },
+      "metrics_source": "/workspace/plan_work/compare/artifacts/metrics/ens_gen2.json",
+      "card": "cards/ens_gen2.json",
+      "real_train": false,
+      "inference": "ml_common.adapters.dts_gen2",
+      "withdrawn_at": "2026-10-24",
+      "withdrawn_reason": "Модель ens_gen2 выведена из работы 2026-10-24: она обучена и откалибрована только на синтетических данных. Выберите другую модель; по умолчанию — unet_rcnn (веса 463c700b549a).",
+      "training_origin": "synthetic"
+    },
+    {
+      "key": "fiber",
+      "title": "Пространственный Z",
+      "kind": "runnable",
+      "runnable": true,
+      "default": false,
+      "status": "baseline",
+      "short_description": "Базовый детектор без обучения: пространственный z, на сайте порог |Z| ≥ 3,5.",
+      "score": {
+        "name": "spatial_z",
+        "unit": "z",
+        "threshold": 3.5,
+        "meaning": "Родной порог сайта и fiber.pipeline: |Z| ≥ 3,5. Метрики сравнения ниже сняты на другой точке, квантиле фона v8 val при FAR 1e-3: |Z| ≥ 12.2458."
+      },
+      "metrics_source": "/workspace/plan_work/compare/artifacts/metrics/fiber.json",
+      "card": "cards/fiber.json",
+      "real_train": false,
+      "inference": "ml_common.adapters.fiber"
+    },
+    {
+      "key": "larpathon",
+      "title": "Larpathon, статистика",
+      "kind": "runnable",
+      "runnable": true,
+      "default": false,
+      "status": "beta",
+      "short_description": "Экспериментальный статистический детектор, автоэнкодер выключен, порог — процентиль 99,2.",
+      "score": {
+        "name": "ensemble_confidence",
+        "unit": "percentile",
+        "threshold": 99.2,
+        "meaning": "Рабочая точка сервиса: DETECTOR_PERCENTILE = 99,2 в solutions/larpathon/mgts_anomaly.py, use_ae=false. Метрики сравнения сняты на другом пороге score 1.099525 (FAR 1e-3 по фону v8 val)."
+      },
+      "metrics_source": "/workspace/plan_work/compare/artifacts/metrics/larpathon_stat.json",
+      "card": "cards/larpathon.json",
+      "real_train": false,
+      "inference": "ml_common.adapters.larpathon"
+    },
+    {
+      "key": "fiber_nn",
+      "title": "Spatial Z + нейроденойзер",
+      "kind": "runnable",
+      "runnable": true,
+      "default": false,
+      "status": "beta",
+      "short_description": "Экспериментальный: свёрточный денойзер conv1d Noise2Self перед пространственным z, порог |Z| ≥ 3,5.",
+      "score": {
+        "name": "spatial_z",
+        "unit": "z",
+        "threshold": 3.5,
+        "meaning": "Рабочая точка сайта |Z| ≥ 3,5, как у fiber. Метрики сравнения сняты при FAR 1e-3 по фону v8 val: |Z| ≥ 12.4018.",
+        "kind": "signed",
+        "comparison": "abs_ge"
+      },
+      "metrics_source": "/workspace/plan_work/fiber_nn/artifacts/metrics/nn_conv1d_n2self.json",
+      "card": "cards/fiber_nn.json",
+      "real_train": false,
+      "real_train_unlabeled_selfsupervised": true,
+      "inference": "ml_common.service.fiber_nn",
+      "weights": {
+        "dir": "fiber_nn",
+        "file": "conv1d_n2self.pt",
+        "sha256": "acae9c2f12506ec04858c50a506b7af1ff9710c1ee56a3aaaf91edebae86a152",
+        "release_tag": "weights-fiber_nn-acae9c2f1250"
+      },
+      "training_origin": "real",
+      "training_origin_note": "Веса денойзера — Noise2Self без меток на шести реальных CSV МГТС, синтетика в обучении весов не участвовала. Рабочий порог сайта |Z| ≥ 3,5 взят как у fiber, по данным не подбирался. Порог 12,40 и метрики сравнения сняты на синтетике (synth v8 val) — не оценка качества.",
+      "method": "conv1d_n2self+spatial_z_halo"
+    },
+    {
+      "key": "unet_rcnn",
+      "title": "U-Net + регионы",
+      "kind": "runnable",
+      "runnable": true,
+      "default": true,
+      "status": "release",
+      "short_description": "Модель по умолчанию (веса 463c700b549a): сегментация U-Net по псевдометкам Spatial Z на реальных записях и извлечение регионов из маски. Не Mask R-CNN.",
+      "score": {
+        "name": "region_probability",
+        "unit": "1",
+        "threshold": 0.6,
+        "meaning": "Зерно маски p ≥ 0.6, рост p ≥ 0.4. Оценка региона — средняя вероятность класса, умноженная на (1 − exp(−n/200)).",
+        "kind": "nonnegative",
+        "comparison": "ge"
+      },
+      "metrics_source": "ml_common/unet_rcnn/eval_real.py (кэш реальных записей вне git)",
+      "card": "cards/unet_rcnn.json",
+      "real_train": false,
+      "real_train_unlabeled_selfsupervised": true,
+      "inference": "ml_common.service.unet_rcnn",
+      "weights": {
+        "dir": "unet_rcnn",
+        "file": "unet_rcnn.pt",
+        "sha256_from": "manifest.json artifacts_sha256.unet_rcnn.pt"
+      },
+      "training_origin": "real",
+      "training_origin_note": "Обучение без ручной разметки: псевдометки Spatial Z на реальных трассах МГТС (записи 1, 2, 3, 5, 6; запись 4 отложена). Эталон оценки — тоже Spatial Z, чистый тест только запись 4. Пороги по карточкам оператора не подбирались.",
+      "method": "unet_rcnn"
+    },
+    {
+      "key": "unet_rcnn_v2",
+      "title": "U-Net + R-CNN (экспериментальная)",
+      "kind": "runnable",
+      "runnable": true,
+      "default": false,
+      "status": "beta",
+      "short_description": "Экспериментальная Faster R-CNN поверх энкодера U-Net: рамки и уверенность зон учит сеть (FPN, RPN, RoIAlign). Видна только там, где включён флаг DTS_ENABLE_UNET_RCNN_V2.",
+      "score": {
+        "name": "detection_confidence",
+        "unit": "1",
+        "threshold": 0.7,
+        "meaning": "Уверенность головы R-CNN (softmax класса) ≥ порога. Это не Z и не вероятность аварии.",
+        "kind": "nonnegative",
+        "comparison": "ge"
+      },
+      "metrics_source": "ml_common/unet_rcnn/train_rcnn.py, eval по 6 реальным записям (кэш вне git)",
+      "card": "cards/unet_rcnn_v2.json",
+      "real_train": false,
+      "real_train_unlabeled_selfsupervised": true,
+      "inference": "ml_common.service.unet_rcnn_v2",
+      "weights": {
+        "dir": "unet_rcnn_v2",
+        "file": "unet_rcnn_v2.pt",
+        "sha256_from": "manifest.json artifacts_sha256.unet_rcnn_v2.pt"
+      },
+      "training_origin": "real",
+      "training_origin_note": "Без ручной разметки: псевдорамки из связных компонент меток Spatial Z на реальных записях МГТС из белого списка. Версия e3e191200106 обучена с нуля на всех 6 записях (финал после leave-one-record-out CV), отложенной записи у неё нет; качество — среднее по 6 фолдам CV.",
+      "method": "unet_rcnn_v2"
+    },
+    {
+      "key": "ens_u2ft_tcn_lgbm",
+      "title": "Прежний победитель",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Старый чемпион до GEN2: среднее четырёх членов, val IoU 0,3867 при FAR 1e-3.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8608087301264272,
+        "meaning": "Квантиль фона synth v8 val при FAR 1e-3. В текущий выпуск как отдельная кнопка не входит: его карта — половина ens_gen2."
+      },
+      "metrics_source": "/workspace/plan_work/compare/artifacts/metrics/winner.json",
+      "card": "cards/ens_u2ft_tcn_lgbm.json",
+      "real_train": false
+    },
+    {
+      "key": "unet_w24",
+      "title": "U-Net ширины 24",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Член прежнего ансамбля, широкий U-Net. Один, без смеси, чемпиона не заменяет.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.9769585728655324,
+        "meaning": "Порог FAR 1e-3 этого члена по фону v8 val. Не порог ансамбля и не порог ens_gen2."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/r5_unet_w24.json",
+      "card": "cards/unet_w24.json",
+      "real_train": false
+    },
+    {
+      "key": "unet_v810ft",
+      "title": "U-Net v810ft",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Член прежнего ансамбля ширины 16, старт дообучения GEN2 и нескольких отклонённых голов.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.9136660695085989,
+        "meaning": "Порог FAR 1e-3 этой сети по фону v8 val. Не порог ансамбля."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/stage1_v810ft_v8.json",
+      "card": "cards/unet_v810ft.json",
+      "real_train": false
+    },
+    {
+      "key": "tcn",
+      "title": "TCN",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Свёрточная сеть по времени, третий член прежнего ансамбля.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.9865452647219167,
+        "meaning": "Порог FAR 1e-3 карты TCN по фону v8 val. Не порог ансамбля."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/stage1_v8_round1.json",
+      "card": "cards/tcn.json",
+      "real_train": false
+    },
+    {
+      "key": "pixel_lgbm",
+      "title": "Пиксельный LightGBM",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Бустинг по признакам клетки, четвёртый член прежнего ансамбля. Это не нейросеть.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.9756798148165212,
+        "meaning": "Порог FAR 1e-3 карты LightGBM по фону v8 val. Не порог ансамбля."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/stage1_v8_round1.json",
+      "card": "cards/pixel_lgbm.json",
+      "real_train": false
+    },
+    {
+      "key": "gen2_unet",
+      "title": "U-Net GEN2",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Сеть генератора GEN2. Сама по себе детектор слабый, в выпуске живёт только внутри смеси.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.9868049025545583,
+        "meaning": "Свой порог FAR 1e-3 одиночной сети. Порог смеси ens_gen2 другой и ниже."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_gen2_v8.json",
+      "card": "cards/gen2_unet.json",
+      "real_train": false
+    },
+    {
+      "key": "gen2_tcn",
+      "title": "Смесь GEN2 и TCN",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Отобранная смесь ens_trio выше старого победителя и ниже ens_gen2. В выпуск не вошла.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8654587864885793,
+        "meaning": "Порог выбранной смеси ens_trio на фоне v8 val. Релизный порог ens_gen2 не заменяет."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_gen2tcn_v8.json",
+      "card": "cards/gen2_tcn.json",
+      "real_train": false
+    },
+    {
+      "key": "gen2_w24",
+      "title": "Смесь GEN2 и U-Net w24",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "ens_trio выше старого победителя и ниже ens_gen2. Дообучение w24 в оценку не пошло.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8879092335710989,
+        "meaning": "Порог выбранной смеси ens_trio. Релиз ens_gen2 не менялся."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_gen2w24_v8.json",
+      "card": "cards/gen2_w24.json",
+      "real_train": false
+    },
+    {
+      "key": "larpathon_ae",
+      "title": "Larpathon с автоэнкодером",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Тот же детектор с автоэнкодером на поле. В сервис не включён: use_ae=false.",
+      "score": {
+        "name": "ensemble_score",
+        "unit": "score",
+        "threshold": 1.3918066024790274,
+        "meaning": "Порог FAR 1e-3 варианта с автоэнкодером по фону v8 val. Сервисная кнопка larpathon этот порог не использует."
+      },
+      "metrics_source": "/workspace/plan_work/compare/artifacts/metrics/larpathon.json",
+      "card": "cards/larpathon_ae.json",
+      "real_train": false
+    },
+    {
+      "key": "ens_dom",
+      "title": "Смесь с доменным U-Net",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Точечный val чуть выше старого победителя, 95% интервал дельты включает 0. В models_release не входил.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8960151672373281,
+        "meaning": "Порог FAR 1e-3 смеси ens_dom по фону v8 val. Выпускной ансамбль им не заменён."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_dom2.json",
+      "card": "cards/ens_dom.json",
+      "real_train": false
+    },
+    {
+      "key": "mae",
+      "title": "Маскированный реконструктор",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Смесь ens_mean4 выше старого победителя по val, но в детектор по умолчанию не включена: mae=off.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.7626513242731557,
+        "meaning": "Порог смеси (4×победитель + mae) / 5. Поле JSON accept остаётся false, флаг mae в инференсе выключен."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_mae_v8.json",
+      "card": "cards/mae.json",
+      "real_train": false
+    },
+    {
+      "key": "gen3",
+      "title": "GEN3",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Следующий генератор выпуск не сменил: beats_gen2=false, дельта на 41 файлах ниже планки.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8459389805803762,
+        "meaning": "Порог кандидата mean_w на срезе 41 последовательности. Релизный порог ens_gen2 остаётся прежним."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_gen3.json",
+      "card": "cards/gen3.json",
+      "real_train": false
+    },
+    {
+      "key": "centernet",
+      "title": "CenterNet",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Голова центров в смеси с прежним победителем вал не обогнала. Выпуск не заменён.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.6587750911722646,
+        "meaning": "Порог смеси карты CenterNet и прежнего ансамбля. В детектор не включён."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_centernet_v8.json",
+      "card": "cards/centernet.json",
+      "real_train": false
+    },
+    {
+      "key": "contour",
+      "title": "Контур экземпляра",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Многоугольник события в смеси чуть ниже прежнего победителя по val. Отклонено.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.7738937139521108,
+        "meaning": "Порог смеси (4×победитель + контур) / 5. Победитель не заменён."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_contour_v8.json",
+      "card": "cards/contour.json",
+      "real_train": false
+    },
+    {
+      "key": "distill",
+      "title": "Дистилляция в один U-Net",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Ученик ширины 16 не догнал ансамбль учителя. BEATS_WINNER не записан.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.8766595125208364,
+        "meaning": "Порог одиночного ученика по фону v8 val. Смеси с учителем у этого прогона нет."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_distill_v8.json",
+      "card": "cards/distill.json",
+      "real_train": false
+    },
+    {
+      "key": "fusenet",
+      "title": "FuseNet",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Обучаемое слияние четырёх каналов ниже и победителя, и фиксированной смеси 4:1.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.977551519871758,
+        "meaning": "Порог карты FuseNet по фону v8 val. BEATS_WINNER нет."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_fusenet_v8.json",
+      "card": "cards/fusenet.json",
+      "real_train": false
+    },
+    {
+      "key": "soup",
+      "title": "Model soup",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Усреднение весов чуть поднимает val и не проходит вложенный прирост. promote=false.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8632786273966299,
+        "meaning": "Порог ансамбля, в котором член unet_v810ft заменён супом весов. В релиз не переносился."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_soup_v8.json",
+      "card": "cards/soup.json",
+      "real_train": false
+    },
+    {
+      "key": "axial",
+      "title": "Осевое внимание",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "U-Net с осевым блоком ниже и обычного U-Net, и прежнего ансамбля. BEATS_WINNER нет.",
+      "score": {
+        "name": "pixel_probability",
+        "unit": "probability",
+        "threshold": 0.946285000001,
+        "meaning": "Порог FAR 1e-3 осевой сети по фону v8 val."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_axial_v8.json",
+      "card": "cards/axial.json",
+      "real_train": false
+    },
+    {
+      "key": "boundary",
+      "title": "Граница события",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Смесь граничного U-Net ниже прежнего победителя на полном val. Отклонено.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.9039751291285024,
+        "meaning": "Порог смеси на фоне всего v8 val. Условие приёмки не выполнено."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_boundary_v8.json",
+      "card": "cards/boundary.json",
+      "real_train": false
+    },
+    {
+      "key": "convgru",
+      "title": "ConvGRU",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Лучший кандидат на полном val совпал с прежним победителем и не прошёл планку замены.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8608087301264272,
+        "meaning": "Порог выбранного ens_replace. Он повторяет карту победителя, новой рабочей точки нет."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_convgru_v8.json",
+      "card": "cards/convgru.json",
+      "real_train": false
+    },
+    {
+      "key": "flow",
+      "title": "Остаток переноса",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Карта остатка почти пустая, смесь ниже прежнего победителя. Отклонено.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8448696136484609,
+        "meaning": "Порог смеси победителя и CDF модуля остатка. В детектор не включён."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_flow_v8.json",
+      "card": "cards/flow.json",
+      "real_train": false
+    },
+    {
+      "key": "membank",
+      "title": "Банк памяти фона",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Карта банка памяти далеко ниже победителя, смесь тоже ниже. Отклонено.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8694659471521841,
+        "meaning": "Порог смеси, если он записан. Приёмка false у обеих карт."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_membank_v8.json",
+      "card": "cards/membank.json",
+      "real_train": false
+    },
+    {
+      "key": "mixstyle",
+      "title": "MixStyle",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Смесь U-Net с MixStyle ниже прежнего победителя на полном val. Отклонено.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8819271326075063,
+        "meaning": "Порог смеси по фону v8 val. accept=false."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_mixstyle_v8.json",
+      "card": "cards/mixstyle.json",
+      "real_train": false
+    },
+    {
+      "key": "maeft",
+      "title": "Дообучение MAE",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Лучшая смесь чуть выше победителя на val и хуже на v10. accept=false.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8786956071863637,
+        "meaning": "Порог выбранной смеси ens_mean_v810, если он есть в файле. Приёмка не проставлена."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_maeft_v8.json",
+      "card": "cards/maeft.json",
+      "real_train": false
+    },
+    {
+      "key": "weak",
+      "title": "Дообучение на слабые события",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Лучшая новая карта ниже прежнего победителя, recall событий ≤2 °C не вырос.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.9889635443697439,
+        "meaning": "Порог карты s3_weak_or, выбранной по val IoU. Победитель не сменён."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_weak_v8.json",
+      "card": "cards/weak.json",
+      "real_train": false
+    },
+    {
+      "key": "lovasz",
+      "title": "Потеря Lovász",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Равная смесь с U-Net на потере Lovász ниже прежнего победителя. BEATS_WINNER нет.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.869897723198937,
+        "meaning": "Порог равной смеси. Вложенная планка 0,3897 не использовалась как замена победителя."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_lovasz_v8.json",
+      "card": "cards/lovasz.json",
+      "real_train": false
+    },
+    {
+      "key": "mtl",
+      "title": "Многозадачный U-Net",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Смесь чуть выше победителя на val и не проходит вложенную планку и перенос v10.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.9033810496340261,
+        "meaning": "Порог равной смеси. Поле beats=false."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_mtl_v8.json",
+      "card": "cards/mtl.json",
+      "real_train": false
+    },
+    {
+      "key": "dg",
+      "title": "Доменная обобщаемость",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Равная смесь с U-Net доменной аугментации ниже прежнего победителя на полном val.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8699007034311758,
+        "meaning": "Порог смеси 0,5. nested_accept=no, beats=no."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_dg_v8.json",
+      "card": "cards/dg.json",
+      "real_train": false
+    },
+    {
+      "key": "static",
+      "title": "Статическая карта",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Ветка на неподвижные контрасты победителя не обогнала. BEATS_WINNER нет.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8608087301264272,
+        "meaning": "Ориентир шкалы — опубликованный порог победителя 0,860809. Свой порог выбранной карты max в тексте заметки другой и в релиз не переносился."
+      },
+      "metrics_source": "/workspace/dts_solution/docs/S3_STATIC.md",
+      "card": "cards/static.json",
+      "real_train": false
+    },
+    {
+      "key": "polthr",
+      "title": "Раздельные пороги hot и cold",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Два порога по знаку дают прирост val меньше 0,0001. Планка BEATS_WINNER не взята.",
+      "score": {
+        "name": "class_probability",
+        "unit": "probability",
+        "threshold": 0.8667025566111074,
+        "meaning": "Порог горячего класса 0.866703, холодного 0.857165, доля alpha=0.325."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_polthr_v8.json",
+      "card": "cards/polthr.json",
+      "real_train": false
+    },
+    {
+      "key": "tta",
+      "title": "Test-time augmentation",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Лучший вид на val ниже тождественного прохода. В детектор по умолчанию не включён.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.881479263306664,
+        "meaning": "Порог выбранного вида maxpol. Дельта val отрицательная, выпуск остаётся прежним ансамблем."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_tta_v8.json",
+      "card": "cards/tta.json",
+      "real_train": false
+    },
+    {
+      "key": "accum",
+      "title": "Сглаживание логита 3×3",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "research",
+      "short_description": "Окно 3×3 прошло свой бар val на +0,0004 и в постпроцесс детектора не включено.",
+      "score": {
+        "name": "logit",
+        "unit": "logit",
+        "threshold": 1.802595853806542,
+        "meaning": "Порог в единицах логита для окна 3×3. В dts/postproc.py вариант не включался."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_accum_v8.json",
+      "card": "cards/accum.json",
+      "real_train": false
+    },
+    {
+      "key": "randconv",
+      "title": "RandConv",
+      "kind": "research",
+      "runnable": false,
+      "default": false,
+      "status": "rejected",
+      "short_description": "Точечный val выше победителя, интервал дельты включает 0, v10 хуже. promote=false.",
+      "score": {
+        "name": "ensemble_probability",
+        "unit": "probability",
+        "threshold": 0.8656899929056631,
+        "meaning": "Порог равной смеси с unet_randconv. Файл s3_randconv2_s0.json ставит promote=false."
+      },
+      "metrics_source": "/workspace/dts_solution/artifacts/eval/s3_randconv2_s0.json",
+      "card": "cards/randconv.json",
+      "real_train": false
+    }
+  ]
+}
